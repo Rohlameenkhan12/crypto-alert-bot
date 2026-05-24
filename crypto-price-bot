@@ -1,0 +1,22 @@
+import telebot
+import requests
+
+# اپنا ٹوکن یہاں لکھیں
+TOKEN = 'YOUR_TELEGRAM_BOT_TOKEN_HERE'
+bot = telebot.TeleBot(TOKEN)
+
+@bot.message_handler(commands=['start'])
+def send_welcome(message):
+    bot.reply_to(message, "خوش آمدید! میں آپ کا کرپٹو بوٹ ہوں۔ /price لکھ کر بٹ کوائن کا ریٹ معلوم کریں۔")
+
+@bot.message_handler(commands=['price'])
+def get_price(message):
+    try:
+        response = requests.get('https://api.coindesk.com/v1/bpi/currentprice.json')
+        data = response.json()
+        price = data['bpi']['USD']['rate']
+        bot.reply_to(message, f"اس وقت بٹ کوائن (BTC) کی قیمت {price} USD ہے۔")
+    except:
+        bot.reply_to(message, "معذرت، فی الحال قیمت معلوم نہیں ہو سکی۔")
+
+bot.polling()
